@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Lexend", sans-serif;
+  
+  --color-brand-gold: #f59e0b;
+  --color-brand-blue: #1e40af;
+  --color-brand-accent: #fbbf24;
+}
+
+@layer base {
+  body {
+    @apply text-slate-900 selection:bg-amber-100 selection:text-amber-900;
+  }
+}
+
+@layer utilities {
+  .glass {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+  
+  .text-gradient-gold {
+    @apply bg-clip-text text-transparent bg-linear-to-br from-amber-400 to-amber-700;
+  }
+  
+  .text-gradient-blue {
+    @apply bg-clip-text text-transparent bg-linear-to-br from-blue-500 to-blue-900;
+  }
+  
+  .hero-mesh {
+    background-color: #020617;
+    background-image: 
+      radial-gradient(at 0% 0%, hsla(217,100%,15%,1) 0, transparent 50%), 
+      radial-gradient(at 100% 0%, hsla(45,100%,15%,1) 0, transparent 50%);
+  }
+}

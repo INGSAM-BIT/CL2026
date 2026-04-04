@@ -1,0 +1,7 @@
+{
+  "name": "CLEAN ENERGY | Leader Solaire & Huawei Partner Mali",
+  "description": "Clean Energy est l'intégrateur VAP certifié Huawei au Mali, spécialisé dans les solutions photovoltaïques industrielles pour les banques et les grandes institutions.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
