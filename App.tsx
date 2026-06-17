@@ -8,10 +8,14 @@ import {
   Cpu, TrendingUp, ChevronRight, 
   Send, Camera, Sparkles, Quote,
   Globe, Award, Share2, MessageSquare,
-  Plus, Minus, HelpCircle, History
+  Plus, Minus, HelpCircle, History,
+  Database, Server, Laptop, ClipboardCheck
 } from 'lucide-react';
 import { SERVICES, PROJECTS, CHANTIER_PHOTOS, TESTIMONIALS, STATS, FAQ, TIMELINE } from './constants';
 import { Project, Service } from './types';
+import { HuaweiShowroom, SolutionFlowSimulator, HuaweiVisualProposals } from './HuaweiComponents';
+import { CleanEnergyEncyclopedia } from './src/components/CleanEnergyEncyclopedia';
+import { ColorThemePanel } from './src/components/ColorThemePanel';
 
 // Helper function for smooth scrolling to sections to avoid conflict with window.scrollTo
 const scrollToSection = (id: string) => {
@@ -94,9 +98,13 @@ const Modal = ({ isOpen, onClose, title, children }: { isOpen: boolean; onClose:
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [hoveredMenu, setHoveredMenu] = useState<'solutions' | 'showroom' | null>(null);
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+      setHoveredMenu(null);
+    };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -104,54 +112,199 @@ const Navbar = () => {
   const handleNavClick = (id: string) => {
     scrollToSection(id);
     setMobileMenu(false);
+    setHoveredMenu(null);
   };
 
   return (
     <>
-      <nav className={`fixed w-full z-[100] transition-all duration-500 ${scrolled ? 'py-3 md:py-4' : 'py-6 md:py-8'}`}>
+      <nav 
+        onMouseLeave={() => setHoveredMenu(null)}
+        className={`fixed w-full z-[100] transition-all duration-500 ${scrolled ? 'py-3 md:py-4' : 'py-6 md:py-8'}`}
+      >
         <div className="max-w-7xl mx-auto px-4 md:px-8">
-          <div className={`flex justify-between items-center transition-all duration-500 rounded-2xl px-6 py-3 ${scrolled ? 'glass shadow-2xl border-white/20' : 'bg-transparent'}`}>
+          <div className={`relative flex justify-between items-center transition-all duration-500 rounded-2xl px-6 py-3 ${scrolled ? 'glass shadow-2xl border-white/20' : 'bg-transparent'}`}>
             <CleanEnergyLogo scrolled={scrolled} />
             
             <div className="hidden lg:flex items-center space-x-10">
-              {['Expertise', 'Galerie', 'Projets', 'Histoire', 'FAQ', 'Contact'].map((item) => (
+              {/* Normal nav with hover triggers */}
+              <button 
+                onMouseEnter={() => setHoveredMenu('solutions')}
+                onClick={() => handleNavClick('expertise')}
+                className={`text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary flex items-center gap-1 cursor-pointer ${scrolled ? 'text-slate-800' : 'text-white'}`}
+              >
+                <span>Solutions</span>
+                <span className="text-[9px] text-[#f59e0b] font-black font-mono">⚡</span>
+              </button>
+
+              <button 
+                onMouseEnter={() => setHoveredMenu('showroom')}
+                onClick={() => handleNavClick('showroom')}
+                className={`text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary flex items-center gap-1 cursor-pointer ${scrolled ? 'text-slate-800' : 'text-white'}`}
+              >
+                <span>Division Huawei</span>
+                <span className="px-1.5 py-0.5 bg-primary text-white rounded text-[7px] font-extrabold tracking-normal">Tech</span>
+              </button>
+
+              {['Galerie', 'Projets', 'Histoire', 'FAQ', 'Contact'].map((item) => (
                 <button 
                   key={item} 
+                  onMouseEnter={() => setHoveredMenu(null)}
                   onClick={() => handleNavClick(item.toLowerCase())}
-                  className={`text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:text-amber-500 ${scrolled ? 'text-slate-800' : 'text-white'}`}
+                  className={`text-[11px] font-black uppercase tracking-[0.2em] transition-all hover:text-primary cursor-pointer ${scrolled ? 'text-slate-800' : 'text-white'}`}
                 >
                   {item}
                 </button>
               ))}
+
               <button 
                 onClick={() => handleNavClick('contact')}
-                className="bg-blue-700 hover:bg-amber-600 text-white px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl active:scale-95"
+                className="bg-primary hover:bg-primary-hover border border-transparent hover:border-white/10 text-white px-8 py-3.5 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all shadow-xl active:scale-95 cursor-pointer"
               >
                 Audit Gratuit
               </button>
             </div>
 
-            <button className="lg:hidden p-2 rounded-xl bg-white/10" onClick={() => setMobileMenu(true)}>
+            <button className="lg:hidden p-2 rounded-xl bg-white/10 cursor-pointer" onClick={() => setMobileMenu(true)}>
               <Menu size={24} className={scrolled ? 'text-slate-900' : 'text-white'} />
             </button>
           </div>
+
+          {/* Megamenu Slidedown panel */}
+          <AnimatePresence>
+            {hoveredMenu && (
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 15 }}
+                transition={{ duration: 0.25 }}
+                className="absolute left-4 right-4 md:left-8 md:right-8 mt-4 bg-slate-950 backdrop-blur-3xl text-white rounded-[32px] p-10 border border-white/10 shadow-3xl overflow-hidden pointer-events-auto"
+              >
+                <div className="absolute top-0 left-0 w-full h-[3px] bg-linear-to-r from-red-600 to-amber-500" />
+                <div className="absolute -right-20 -bottom-20 w-64 h-64 bg-red-600/10 blur-[80px] rounded-full pointer-events-none" />
+
+                {hoveredMenu === 'solutions' && (
+                  <div className="grid md:grid-cols-4 gap-8 relative z-10 text-left">
+                    <div className="space-y-4 md:border-r border-white/5 pr-4">
+                      <span className="text-[9px] font-black uppercase text-red-500 tracking-widest block">Division Banque</span>
+                      <h4 className="text-lg font-black tracking-tight uppercase">Secteur Bancaire</h4>
+                      <p className="text-xs text-slate-400 font-medium leading-relaxed">
+                        Pour les sièges sociaux et distributeurs de billets. Onduleurs intelligents et transferts ultra-rapides sans micro-coupures de courant.
+                      </p>
+                      <button 
+                        onClick={() => {
+                          handleNavClick('projets');
+                        }}
+                        className="text-[10px] font-black text-amber-500 uppercase flex items-center hover:translate-x-1 transition-transform"
+                      >
+                        Voir projets <ChevronRight size={14} className="ml-1" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-4 md:border-r border-white/5 pr-4">
+                      <span className="text-[9px] font-black uppercase text-red-500 tracking-widest block">Infrastructures de Vie</span>
+                      <h4 className="text-lg font-black tracking-tight uppercase">Santé / Hôpitaux</h4>
+                      <p className="text-xs text-slate-400 font-medium leading-relaxed">
+                        Redondance complète pour les blocs opératoires et couveuses de Kati et de Bamako, garantissant zéro arrêt machine lors des actes chirurgicaux.
+                      </p>
+                      <button onClick={() => handleNavClick('projets')} className="text-[10px] font-black text-amber-500 uppercase flex items-center hover:translate-x-1 transition-transform">
+                        Voir chantiers <ChevronRight size={14} className="ml-1" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-4 md:border-r border-white/5 pr-4">
+                      <span className="text-[9px] font-black uppercase text-red-500 tracking-widest block">Digital Microgrid</span>
+                      <h4 className="text-lg font-black tracking-tight uppercase">Secteur Public</h4>
+                      <p className="text-xs text-slate-400 font-medium leading-relaxed">
+                        Centrales autonomes pour l'électrification rurale, écoles, dispensaires publics, forages et pompages agricoles décentralisés au Mali.
+                      </p>
+                      <button onClick={() => handleNavClick('projets')} className="text-[10px] font-black text-amber-500 uppercase flex items-center hover:translate-x-1 transition-transform">
+                        Découvrir <ChevronRight size={14} className="ml-1" />
+                      </button>
+                    </div>
+
+                    <div className="space-y-4">
+                      <span className="text-[9px] font-black uppercase text-red-500 tracking-widest block">Haute Technologie</span>
+                      <h4 className="text-lg font-black tracking-tight uppercase">Mines & Industrie</h4>
+                      <p className="text-xs text-slate-400 font-medium leading-relaxed">
+                        Synchronisation avec groupes électrogènes pour de grandes d'économies de fioul fossile, avec suppression des baisses de tension.
+                      </p>
+                      <button onClick={() => handleNavClick('contact')} className="text-[10px] font-black text-amber-500 uppercase flex items-center hover:translate-x-1 transition-transform">
+                        Lancer Simulation <ChevronRight size={14} className="ml-1" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {hoveredMenu === 'showroom' && (
+                  <div className="grid md:grid-cols-4 gap-8 relative z-10 text-left">
+                    <div className="space-y-3 bg-white/2 hover:bg-white/5 p-5 rounded-2xl border border-white/5 transition-all">
+                      <span className="px-2 py-1 bg-red-600/20 text-red-500 text-[8px] font-black uppercase rounded tracking-wider">Onduleur Smart</span>
+                      <h4 className="text-base font-black tracking-tight uppercase">SUN2000-100KTL</h4>
+                      <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
+                        98.8% d'efficacité constructive, refroidissement naturel à l'abri du sable, détection active d'arcs par IA embarquée.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 bg-white/2 hover:bg-white/5 p-5 rounded-2xl border border-white/5 transition-all">
+                      <span className="px-2 py-1 bg-[#10b981]/20 text-[#10b981] text-[8px] font-black uppercase rounded tracking-wider">Stockage Smart</span>
+                      <h4 className="text-base font-black tracking-tight uppercase">LUNA2000 ESS</h4>
+                      <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
+                        Conteneur LFP à contrôle thermique liquide constant pour éviter toute usure par forte chaleur à Kayes/Bamako.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 bg-white/2 hover:bg-white/5 p-5 rounded-2xl border border-white/5 transition-all">
+                      <span className="px-2 py-1 bg-blue-600/20 text-blue-400 text-[8px] font-black uppercase rounded tracking-wider">Alim Secours Monobloc</span>
+                      <h4 className="text-base font-black tracking-tight uppercase">iSitePower-M</h4>
+                      <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
+                        Système modulaire chic pour bureaux et télécoms. Commute les circuits d'urgences sans extinction de serveurs en &lt; 10ms.
+                      </p>
+                    </div>
+
+                    <div className="space-y-3 bg-white/2 hover:bg-white/5 p-5 rounded-2xl border border-white/5 transition-all flex flex-col justify-between">
+                      <div>
+                        <span className="px-2 py-1 bg-amber-500/20 text-amber-500 text-[8px] font-black uppercase rounded tracking-wider font-mono">IA Cloud twin</span>
+                        <h4 className="text-base font-black tracking-tight uppercase">FusionSolar Cloud</h4>
+                        <p className="text-[11px] text-slate-400 leading-relaxed font-medium">
+                          Supervision des rendements, diagnostics d'alarmes en temps réel sans déplacement sur le terrain malien.
+                        </p>
+                      </div>
+                      <button 
+                        onClick={() => handleNavClick('showroom')}
+                        className="text-[10px] font-black text-primary uppercase mt-4 text-left flex items-center hover:translate-x-1 transition-transform"
+                      >
+                        Ouvrir le Showroom <ChevronRight size={14} className="ml-1" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </nav>
 
-      <div className={`fixed inset-0 z-[110] bg-white transition-transform duration-500 lg:hidden ${mobileMenu ? 'translate-x-0' : 'translate-x-full'}`}>
-        <div className="p-8 flex flex-col h-full">
+      <div className={`fixed inset-0 z-[110] bg-slate-950 text-white transition-transform duration-500 lg:hidden ${mobileMenu ? 'translate-x-0' : 'translate-x-full'}`}>
+        <div className="p-8 flex flex-col h-full bg-[linear-gradient(to_bottom,rgba(2,6,23,0.95),rgba(15,23,42,0.95))]">
           <div className="flex justify-between items-center mb-16">
             <CleanEnergyLogo scrolled={true} />
-            <button onClick={() => setMobileMenu(false)} className="p-2 bg-slate-100 rounded-full"><X size={28} /></button>
+            <button onClick={() => setMobileMenu(false)} className="p-2 bg-white/5 rounded-full"><X size={28} className="text-white" /></button>
           </div>
-          <div className="space-y-8 flex flex-col items-start">
-            {['Expertise', 'Galerie', 'Projets', 'Histoire', 'FAQ', 'Contact'].map((item) => (
-              <button key={item} onClick={() => handleNavClick(item.toLowerCase())} className="text-4xl font-black text-slate-900 uppercase tracking-tighter">
+          <div className="space-y-8 flex flex-col items-start overflow-y-auto pr-2">
+            <button onClick={() => handleNavClick('expertise')} className="text-3xl font-black text-white hover:text-primary text-left uppercase tracking-tighter">
+              Expertises
+            </button>
+            <button onClick={() => handleNavClick('showroom')} className="text-3xl font-black text-white hover:text-primary text-left uppercase tracking-tighter flex items-center gap-2">
+              <span>Showroom Huawei</span>
+              <span className="px-2 py-0.5 bg-primary text-white rounded text-xs font-black tracking-normal">Tech</span>
+            </button>
+            {['Galerie', 'Projets', 'Histoire', 'FAQ', 'Contact'].map((item) => (
+              <button key={item} onClick={() => handleNavClick(item.toLowerCase())} className="text-3xl font-black text-white hover:text-primary text-left uppercase tracking-tighter">
                 {item}
               </button>
             ))}
           </div>
-          <button onClick={() => handleNavClick('contact')} className="mt-auto w-full bg-blue-700 text-white py-6 rounded-2xl font-black uppercase tracking-widest shadow-2xl">
+          <button onClick={() => handleNavClick('contact')} className="mt-auto w-full bg-primary hover:bg-primary-hover text-white py-5 rounded-2xl font-black uppercase tracking-widest shadow-2xl transition-all">
             Lancer un Audit
           </button>
         </div>
@@ -209,76 +362,155 @@ const AccordionItem = ({ question, answer }: { question: string; answer: string;
   );
 };
 
-const SolarCalculator = () => {
-  const [bill, setBill] = useState(50000);
+const SolarCalculator = ({ onSimulationChange }: { onSimulationChange?: (data: { bill: number; savings: number; panels: number; type: string; roi: string }) => void }) => {
+  const [bill, setBill] = useState(150000);
+  const [profile, setProfile] = useState<'resident' | 'commercial' | 'industrial'>('resident');
   const [savings, setSavings] = useState(0);
   const [panels, setPanels] = useState(0);
+  const [roi, setRoi] = useState('3.8');
 
   useEffect(() => {
-    // Simple estimation logic for Mali context
-    // Average 1kWc produces ~1500kWh/year
-    // Price per kWh in Mali is ~100-150 FCFA
-    const monthlySavings = bill * 0.85; // Assume 85% reduction
-    setSavings(Math.round(monthlySavings));
+    let tariff = 115; // Mean electricity cost per kWh in FCFA for Mali (residential)
+    let coeffSavings = 0.85; // Percent of bill offset
+    let costPerKWc = 1100000; // Average cost in FCFA of 1kWc under top-grade components
+
+    if (profile === 'commercial') {
+      tariff = 145; // Commercial tariff is higher
+      coeffSavings = 0.90;
+      costPerKWc = 1000000; // Bulk discount
+    } else if (profile === 'industrial') {
+      tariff = 180; // High force/industrial peak averages
+      coeffSavings = 0.95;
+      costPerKWc = 1350000; // Redundant battery configuration / heavy industrial engineering
+    }
+
+    const monthlySavings = bill * coeffSavings;
+    const annualSavings = monthlySavings * 12;
+
+    // kwh offset estimation
+    const annualKWhSaved = annualSavings / tariff;
+    const neededKWc = annualKWhSaved / 1550; // Bamako has excellent Solar Irradiation (~1550 kWh/kWc/year)
     
-    // 1kWc costs roughly 1M FCFA, produces ~125kWh/month
-    // Needed kWc = bill / price_per_kwh / 125
-    const neededKWc = bill / 125 / 125; 
-    setPanels(Math.ceil(neededKWc * 2.5)); // 1kWc is roughly 2.5 large panels
-  }, [bill]);
+    // Panel count (using Jinko 620W specs)
+    const numPanels = Math.max(2, Math.ceil((neededKWc * 1000) / 620));
+
+    // Investment estimation
+    const estCost = neededKWc * costPerKWc;
+    // ROI calculation: Investment / Annual Savings
+    const estimatedRoi = annualSavings > 0 ? (estCost / annualSavings).toFixed(1) : '3.5';
+
+    setSavings(Math.round(monthlySavings));
+    setPanels(numPanels);
+    setRoi(estimatedRoi);
+
+    if (onSimulationChange) {
+      onSimulationChange({
+        bill,
+        savings: Math.round(monthlySavings),
+        panels: numPanels,
+        type: profile === 'resident' ? 'Résidentiel' : profile === 'commercial' ? 'Commercial (Bureaux)' : 'Industriel / Bancaire',
+        roi: estimatedRoi
+      });
+    }
+  }, [bill, profile]);
 
   return (
     <div className="bg-slate-900 rounded-[48px] p-8 md:p-16 text-white relative overflow-hidden">
-      <div className="absolute top-0 right-0 w-64 h-64 bg-blue-600/20 blur-[100px] rounded-full -translate-y-1/2 translate-x-1/2"></div>
+      <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/10 blur-[125px] rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none"></div>
       <div className="relative z-10 grid lg:grid-cols-2 gap-16 items-center">
         <div>
+          <span className="text-amber-500 font-black text-xs uppercase tracking-[0.5em] block mb-4">Simulateur Solaire Intégré</span>
           <h3 className="text-4xl md:text-6xl font-black tracking-tighter uppercase leading-[0.95] mb-8">
-            Simulez vos <span className="text-gradient-gold">Économies.</span>
+            Estimez Votre <span className="text-gradient-gold">Rendement.</span>
           </h3>
-          <p className="text-slate-400 font-medium text-lg mb-12">
-            Entrez le montant moyen de votre facture d'électricité mensuelle (EDM) pour estimer l'impact du solaire sur votre budget.
+          <p className="text-slate-400 font-medium text-base md:text-lg mb-10">
+            Sélectionnez votre profil d'activité et ajustez votre facture d'électricité mensuelle moyenne d'Énergie du Mali (EDM) pour simuler votre d'autonomie et d'amortissement.
           </p>
-          
-          <div className="space-y-8">
+
+          <div className="space-y-10">
+            {/* Profile Selection */}
+            <div className="space-y-3">
+              <label className="text-[10px] font-black uppercase tracking-widest text-slate-500 block">Profil de consommation</label>
+              <div className="grid grid-cols-3 gap-3 bg-slate-950 p-2 rounded-2xl border border-white/5">
+                {(['resident', 'commercial', 'industrial'] as const).map((prof) => (
+                  <button
+                    key={prof}
+                    type="button"
+                    onClick={() => setProfile(prof)}
+                    className={`py-3 px-4 rounded-xl font-bold uppercase text-[9px] md:text-[10px] tracking-wider transition-all ${
+                      profile === prof 
+                        ? 'bg-blue-700 text-white shadow-lg' 
+                        : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    }`}
+                  >
+                    {prof === 'resident' ? 'Résidentiel' : prof === 'commercial' ? 'Bureaux' : 'Industriel'}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Bill Slider */}
             <div className="space-y-4">
               <div className="flex justify-between items-end">
-                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Facture Mensuelle (FCFA)</label>
-                <span className="text-2xl font-black text-amber-500 tracking-tighter">{bill.toLocaleString()} FCFA</span>
+                <label className="text-[10px] font-black uppercase tracking-widest text-slate-500">Facture Mensuelle (EDM)</label>
+                <span className="text-xl md:text-2xl font-black text-amber-500 tracking-tighter">{bill.toLocaleString()} FCFA</span>
               </div>
               <input 
                 type="range" 
-                min="10000" 
-                max="1000000" 
-                step="5000"
+                min={profile === 'resident' ? "20000" : profile === 'commercial' ? "100000" : "500000"} 
+                max={profile === 'resident' ? "500000" : profile === 'commercial' ? "2500000" : "15000000"} 
+                step={profile === 'resident' ? "5000" : profile === 'commercial' ? "50000" : "250000"}
                 value={bill}
                 onChange={(e) => setBill(parseInt(e.target.value))}
                 className="w-full h-3 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-blue-600"
               />
+              <div className="flex justify-between text-[9px] font-bold text-slate-500">
+                <span>Min: {(profile === 'resident' ? 20000 : profile === 'commercial' ? 100000 : 500000).toLocaleString()} FCFA</span>
+                <span>Max: {(profile === 'resident' ? 500000 : profile === 'commercial' ? 2500000 : 15000000).toLocaleString()} FCFA</span>
+              </div>
             </div>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-          <div className="bg-white/5 border border-white/10 p-10 rounded-[32px] text-center">
-            <TrendingUp className="text-amber-500 mx-auto mb-6" size={32} />
-            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Économie Estimée / Mois</p>
-            <p className="text-3xl font-black text-white tracking-tighter">~{savings.toLocaleString()} FCFA</p>
+          <div className="bg-white/5 border border-white/10 p-8 rounded-[32px] text-center hover:bg-white/10 transition-colors duration-300">
+            <TrendingUp className="text-amber-500 mx-auto mb-4" size={28} />
+            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Économie Mensuelle</p>
+            <p className="text-2xl font-black text-white tracking-tighter">~{savings.toLocaleString()} FCFA</p>
           </div>
-          <div className="bg-white/5 border border-white/10 p-10 rounded-[32px] text-center">
-            <Zap className="text-blue-500 mx-auto mb-6" size={32} />
-            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-2">Panneaux Recommandés</p>
-            <p className="text-3xl font-black text-white tracking-tighter">{panels} Unités</p>
+          
+          <div className="bg-white/5 border border-white/10 p-8 rounded-[32px] text-center hover:bg-white/10 transition-colors duration-300">
+            <Zap className="text-blue-500 mx-auto mb-4" size={28} />
+            <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Modules de 620W Recommandés</p>
+            <p className="text-2xl font-black text-white tracking-tighter">{panels} Unités</p>
           </div>
-          <div className="sm:col-span-2 bg-blue-700 p-10 rounded-[32px] flex flex-col sm:flex-row items-center justify-between gap-6">
+
+          <div className="bg-white/5 border border-white/10 p-8 rounded-[32px] text-center hover:bg-white/10 transition-colors duration-300 sm:col-span-2">
+            <div className="flex flex-col sm:flex-row items-center justify-around gap-4">
+              <div>
+                <Award className="text-green-500 mx-auto mb-2" size={28} />
+                <p className="text-[9px] font-black text-slate-400 uppercase tracking-widest mb-1">Amortissement Estimé (ROI)</p>
+                <p className="text-3xl font-black text-green-400 tracking-tighter">{roi} Ans</p>
+              </div>
+              <div className="h-px sm:h-12 w-full sm:w-px bg-white/10"></div>
+              <div className="text-center sm:text-left">
+                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Taux de Couverture Directe</p>
+                <p className="text-lg font-black text-white">Jusqu'à 95% des besoins</p>
+                <p className="text-xs text-slate-400 font-medium">Basé sur le rayonnement optimal à Bamako</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="sm:col-span-2 bg-blue-700 p-8 rounded-[32px] flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="text-center sm:text-left">
-              <p className="text-xl font-black uppercase tracking-tighter">Prêt pour l'autonomie ?</p>
-              <p className="text-blue-200 text-sm font-medium">Obtenez une étude technique détaillée gratuite.</p>
+              <p className="text-lg font-black uppercase tracking-tighter">Utiliser ces données de simulation ?</p>
+              <p className="text-blue-200 text-xs font-medium">Projetez ces résultats dans votre devis instantané et gratuit.</p>
             </div>
             <button 
               onClick={() => scrollToSection('contact')}
-              className="bg-white text-blue-700 px-10 py-5 rounded-2xl font-black uppercase tracking-widest text-xs hover:bg-amber-500 hover:text-white transition-all transform hover:scale-105"
+              className="bg-white text-blue-700 px-8 py-4 rounded-xl font-black uppercase tracking-widest text-[10px] hover:bg-slate-900 hover:text-white transition-all transform hover:scale-105 active:scale-95"
             >
-              Lancer l'audit
+              Envoyer l'étude
             </button>
           </div>
         </div>
@@ -290,6 +522,8 @@ const SolarCalculator = () => {
 export default function App() {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [selectedService, setSelectedService] = useState<Service | null>(null);
+  const [simulationData, setSimulationData] = useState<{ bill: number; savings: number; panels: number; type: string; roi: string } | null>(null);
+  const [projectFilter, setProjectFilter] = useState<'tous' | 'sante' | 'bancaire' | 'infra_public'>('tous');
 
   const handleShare = async (project: Project, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -317,16 +551,25 @@ export default function App() {
 
       {/* --- HERO SECTION --- */}
       <section id="accueil" className="relative min-h-screen flex items-center justify-center pt-20 overflow-hidden hero-mesh">
+        {/* Subtle grid network background */}
+        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(255,255,255,0.03)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-40 pointer-events-none" />
+        
+        {/* Animated grid glowing dot overlay */}
+        <div className="absolute inset-0 opacity-10 pointer-events-none">
+          <div className="absolute top-[20%] left-[30%] w-2 h-2 rounded-full bg-primary animate-ping" />
+          <div className="absolute top-[60%] right-[25%] w-2 h-2 rounded-full bg-blue-500 animate-ping animate-duration-3s" />
+        </div>
+
         <div className="absolute inset-0 opacity-20 pointer-events-none">
           <motion.div 
             animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
             transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-            className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-blue-600/30 blur-[120px] rounded-full"
+            className="absolute top-1/4 left-1/4 w-[500px] h-[500px] bg-primary/20 blur-[120px] rounded-full"
           ></motion.div>
           <motion.div 
             animate={{ scale: [1, 1.3, 1], opacity: [0.2, 0.4, 0.2] }}
             transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-            className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-amber-600/20 blur-[100px] rounded-full"
+            className="absolute bottom-1/4 right-1/4 w-[400px] h-[400px] bg-blue-600/25 blur-[100px] rounded-full"
           ></motion.div>
         </div>
 
@@ -337,8 +580,8 @@ export default function App() {
             viewport={{ once: true }}
             className="mb-8 inline-flex items-center space-x-3 bg-white/5 backdrop-blur-2xl border border-white/10 px-6 py-2 rounded-full"
           >
-            <Sparkles className="text-amber-400" size={16} />
-            <span className="text-white text-[10px] font-black uppercase tracking-[0.4em]">Expert Certifié Huawei au Mali</span>
+            <Sparkles className="text-primary" size={16} />
+            <span className="text-white text-[10px] font-black uppercase tracking-[0.4em]">Partenaire Certifié VAP Huawei Digital Power au Mali</span>
           </motion.div>
           
           <motion.h1 
@@ -346,10 +589,10 @@ export default function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2 }}
-            className="text-5xl md:text-8xl lg:text-[110px] font-black text-white leading-[0.95] tracking-tighter uppercase mb-10"
+            className="text-5xl md:text-8xl lg:text-[100px] font-black text-white leading-[0.95] tracking-tighter uppercase mb-10"
           >
-            L'ÉNERGIE <span className="text-gradient-gold">DURABLE</span><br />
-            AU CŒUR DU <span className="inline-block border-b-[6px] md:border-b-[10px] border-blue-600">MALI</span>
+            L'INTELLIGENCE <span className="text-gradient-gold">SOLAIRE</span><br />
+            AU SERVICE DU <span className="inline-block border-b-[6px] md:border-b-[10px] border-primary">MALI</span>
           </motion.h1>
           
           <motion.p 
@@ -357,9 +600,9 @@ export default function App() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.4 }}
-            className="text-lg md:text-2xl text-slate-400 max-w-3xl mx-auto font-medium mb-12"
+            className="text-lg md:text-2xl text-slate-300 max-w-3xl mx-auto font-medium mb-12 leading-relaxed"
           >
-            Plus de 150 installations réalisées. Nous propulsons l'industrie, les banques et les hôpitaux maliens vers l'autonomie énergétique.
+            Plus de 150 infrastructures industrielles, bancaires et médicales sécurisées. Accélérez l'autonomie et la productivité de votre entreprise.
           </motion.p>
 
           <motion.div 
@@ -370,16 +613,16 @@ export default function App() {
             className="flex flex-col sm:flex-row items-center justify-center gap-6"
           >
             <button 
-              onClick={() => scrollToSection('expertise')}
-              className="w-full sm:w-auto px-12 py-6 bg-white rounded-2xl text-slate-900 font-black uppercase tracking-widest text-sm shadow-2xl hover:bg-amber-500 hover:text-white transition-all transform hover:scale-105"
+              onClick={() => scrollToSection('showroom')}
+              className="w-full sm:w-auto px-12 py-6 bg-primary text-white rounded-2xl font-black uppercase tracking-widest text-sm shadow-2xl hover:bg-slate-900 transition-all transform hover:scale-105 cursor-pointer"
             >
-              Découvrir nos solutions
+              Explorer les Produits Huawei
             </button>
             <button 
               onClick={() => scrollToSection('contact')}
-              className="w-full sm:w-auto px-12 py-6 bg-white/5 backdrop-blur-md border border-white/20 text-white font-black uppercase tracking-widest text-sm rounded-2xl hover:bg-white/10 transition-all"
+              className="w-full sm:w-auto px-12 py-6 bg-white/5 backdrop-blur-md border border-white/20 text-white font-black uppercase tracking-widest text-sm rounded-2xl hover:bg-white/10 transition-all cursor-pointer"
             >
-              Contactez-nous
+              Conseil & Devis Instantané
             </button>
           </motion.div>
         </div>
@@ -490,6 +733,12 @@ export default function App() {
         </div>
       </section>
 
+      {/* --- HUAWEI SHOWROOM --- */}
+      <section id="showroom" className="scroll-mt-20">
+        <HuaweiShowroom />
+        <HuaweiVisualProposals />
+      </section>
+
       {/* --- GALERIE (CHANTIERS) --- */}
       <section id="galerie" className="py-24 md:py-40 bg-white">
         <div className="max-w-7xl mx-auto px-6">
@@ -589,9 +838,23 @@ export default function App() {
       </section>
 
       {/* --- SOLAR CALCULATOR SECTION --- */}
-      <section className="py-24 md:py-40 bg-white">
+      <section className="py-24 md:py-40 bg-white border-b border-slate-50">
         <div className="max-w-7xl mx-auto px-6">
-          <SolarCalculator />
+          <SolarCalculator onSimulationChange={setSimulationData} />
+        </div>
+      </section>
+
+      {/* --- PORTFOLIO INDUSTRIAL FLOW SIMULATOR --- */}
+      <section className="py-12 md:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <SolutionFlowSimulator />
+        </div>
+      </section>
+
+      {/* --- CLEAN ENERGY CORPORATE ENCYCLOPEDIA (EXTRACTED DECK DATA) --- */}
+      <section id="projets" className="py-12 md:py-24 bg-white">
+        <div className="max-w-7xl mx-auto px-6">
+          <CleanEnergyEncyclopedia />
         </div>
       </section>
 
@@ -627,47 +890,80 @@ export default function App() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-10">
-            {PROJECTS.map((p) => (
-              <div 
-                key={p.id} 
-                onClick={() => setSelectedProject(p)}
-                className="group cursor-pointer bg-slate-50 rounded-[48px] overflow-hidden border border-slate-100 hover:shadow-2xl transition-all duration-700 transform hover:-translate-y-2"
+          {/* Centered Filter Tabs */}
+          <div className="flex flex-wrap justify-center gap-4 mb-20">
+            {(['tous', 'bancaire', 'sante', 'infra_public'] as const).map((filter) => (
+              <button
+                key={filter}
+                onClick={() => setProjectFilter(filter)}
+                className={`px-8 py-4 rounded-full font-black text-[10px] uppercase tracking-widest transition-all active:scale-95 ${
+                  projectFilter === filter
+                    ? 'bg-blue-700 text-white shadow-xl'
+                    : 'bg-slate-50 text-slate-500 hover:bg-slate-100'
+                }`}
               >
-                <div className="aspect-[16/10] overflow-hidden relative">
-                  <img src={p.imageUrl} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt={p.title} referrerPolicy="no-referrer" />
-                  <div className="absolute top-8 left-8">
-                    <span className="px-6 py-2.5 bg-blue-900 text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-2xl">
-                      {p.status}
-                    </span>
-                  </div>
-                </div>
-                <div className="p-12">
-                  <h4 className="text-3xl font-black text-slate-900 mb-2 tracking-tighter uppercase">{p.title}</h4>
-                  <p className="text-blue-700 font-black text-[10px] uppercase tracking-widest mb-6">{p.client}</p>
-                  <p className="text-lg text-slate-500 font-medium mb-8 line-clamp-2">{p.description}</p>
-                  <div className="flex justify-between items-center pt-8 border-t border-slate-200">
-                    <div className="flex items-center space-x-2">
-                      <Zap size={16} className="text-amber-500" />
-                      <span className="font-black text-slate-900">{p.capacity}</span>
-                    </div>
-                    <div className="flex items-center space-x-4">
-                      <button 
-                        onClick={(e) => handleShare(p, e)}
-                        className="p-3 bg-white border border-slate-200 rounded-full text-slate-400 hover:text-blue-700 hover:border-blue-200 transition-all shadow-sm group/share"
-                        title="Partager ce projet"
-                      >
-                        <Share2 size={16} className="group-hover/share:scale-110 transition-transform" />
-                      </button>
-                      <button className="flex items-center text-slate-900 font-black text-[10px] uppercase tracking-widest group-hover:translate-x-2 transition-transform">
-                        Étude de cas <ChevronRight size={16} className="ml-1" />
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                {filter === 'tous' && 'Tous les projets'}
+                {filter === 'bancaire' && 'Bancaire & Finance'}
+                {filter === 'sante' && 'Santé & Hôpitaux'}
+                {filter === 'infra_public' && 'Infrastructures & Public'}
+              </button>
             ))}
           </div>
+
+          <motion.div layout className="grid md:grid-cols-2 gap-10">
+            <AnimatePresence mode="popLayout">
+              {PROJECTS.filter((p) => {
+                if (projectFilter === 'tous') return true;
+                if (projectFilter === 'sante') return p.id === 'hospital-kati';
+                if (projectFilter === 'bancaire') return p.id === 'bim-sa' || p.id === 'afg-bank';
+                if (projectFilter === 'infra_public') return p.id === 'croix-rouge' || p.id === 'pmu-mali';
+                return true;
+              }).map((p) => (
+                <motion.div 
+                  layout
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.4 }}
+                  key={p.id} 
+                  onClick={() => setSelectedProject(p)}
+                  className="group cursor-pointer bg-slate-50 rounded-[48px] overflow-hidden border border-slate-100 hover:shadow-2xl transition-all duration-700 transform hover:-translate-y-2"
+                >
+                  <div className="aspect-[16/10] overflow-hidden relative">
+                    <img src={p.imageUrl} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-110" alt={p.title} referrerPolicy="no-referrer" />
+                    <div className="absolute top-8 left-8">
+                      <span className="px-6 py-2.5 bg-blue-900 text-white rounded-full text-[10px] font-black uppercase tracking-widest shadow-2xl">
+                        {p.status}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="p-12">
+                    <h4 className="text-3xl font-black text-slate-900 mb-2 tracking-tighter uppercase">{p.title}</h4>
+                    <p className="text-blue-700 font-black text-[10px] uppercase tracking-widest mb-6">{p.client}</p>
+                    <p className="text-lg text-slate-500 font-medium mb-8 line-clamp-2">{p.description}</p>
+                    <div className="flex justify-between items-center pt-8 border-t border-slate-200">
+                      <div className="flex items-center space-x-2">
+                        <Zap size={16} className="text-amber-500" />
+                        <span className="font-black text-slate-900">{p.capacity}</span>
+                      </div>
+                      <div className="flex items-center space-x-4">
+                        <button 
+                          onClick={(e) => handleShare(p, e)}
+                          className="flex items-center space-x-2 px-4 py-2 bg-white border border-slate-200 rounded-full text-slate-600 hover:text-blue-700 hover:border-blue-200 transition-all shadow-sm group/share"
+                        >
+                          <Share2 size={14} className="group-hover/share:scale-110 transition-transform" />
+                          <span className="text-[10px] font-black uppercase tracking-widest">Partager</span>
+                        </button>
+                        <button className="flex items-center text-slate-900 font-black text-[10px] uppercase tracking-widest group-hover:translate-x-2 transition-transform">
+                          Étude de cas <ChevronRight size={16} className="ml-1" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
         </div>
       </section>
 
@@ -695,6 +991,13 @@ export default function App() {
                     </div>
                   </div>
                   <div className="flex items-center space-x-6 group">
+                    <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center group-hover:bg-green-600 transition-all text-white"><MessageSquare size={28}/></div>
+                    <div>
+                      <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">WhatsApp Direct</p>
+                      <a href="https://wa.me/22391828627" target="_blank" rel="noreferrer" className="text-lg md:text-2xl font-black text-white hover:text-green-500 transition-colors">Discuter sur WhatsApp</a>
+                    </div>
+                  </div>
+                  <div className="flex items-center space-x-6 group">
                     <div className="w-16 h-16 bg-white/5 rounded-2xl flex items-center justify-center group-hover:bg-blue-600 transition-all text-white"><Mail size={28}/></div>
                     <div>
                       <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">E-mail Officiel</p>
@@ -705,20 +1008,43 @@ export default function App() {
               </div>
 
               <div className="bg-white p-8 md:p-16 rounded-[40px] shadow-2xl">
-                <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); alert('Merci ! Un expert vous contactera sous 48h.'); }}>
+                {simulationData && (
+                  <div className="bg-blue-50 border border-blue-100 p-6 rounded-2xl mb-8 flex items-start space-x-3.5">
+                    <Sparkles className="text-blue-700 shrink-0 mt-0.5 animate-pulse" size={18} />
+                    <div className="text-xs">
+                      <p className="font-black text-blue-900 uppercase tracking-widest mb-1">PROFIL SIMULATION SOLAIRE INCLUS</p>
+                      <p className="text-slate-600 font-medium">
+                        Profil : <strong className="font-bold text-slate-800">{simulationData.type}</strong> • Facture : <strong className="font-bold text-slate-800">{simulationData.bill.toLocaleString()} FCFA</strong> • Économie : <strong className="font-bold text-slate-800">~{simulationData.savings.toLocaleString()} FCFA/mois</strong> • Modules : <strong className="font-bold text-slate-800">{simulationData.panels} Modules ({simulationData.panels * 0.62} kWc)</strong>
+                      </p>
+                    </div>
+                  </div>
+                )}
+                <form className="space-y-6" onSubmit={(e) => { 
+                  e.preventDefault(); 
+                  const formData = new FormData(e.currentTarget);
+                  const name = formData.get('name');
+                  const phone = formData.get('phone');
+                  const sector = formData.get('sector');
+                  const need = formData.get('need');
+                  let message = `*Nouveau Contact Clean Energy Mali*%0A%0A*Nom:* ${name}%0A*Téléphone:* ${phone}%0A*Secteur:* ${sector}%0A*Besoin:* ${need}`;
+                  if (simulationData) {
+                    message += `%0A%0A*Données de simulation solaire :*%0A• Activité : ${simulationData.type}%0A• Facture EDM : ${simulationData.bill.toLocaleString()} FCFA/mois%0A• Économie d'énergie estimée : ~${simulationData.savings.toLocaleString()} FCFA/mois%0A• Nombre de panneaux recommandé : ${simulationData.panels} modules (Jinko 620W)%0A• Période d'amortissement estimée (ROI) : ${simulationData.roi} ans%0A• Irradiation prise en compte : Bamako (1550 kWh/kWc/an)`;
+                  }
+                  window.open(`https://wa.me/22391828627?text=${message}`, '_blank');
+                }}>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-2">
                       <label className="text-[10px] font-black uppercase text-slate-400 ml-4">Nom Complet</label>
-                      <input required className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all" />
+                      <input name="name" required className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all" />
                     </div>
                     <div className="space-y-2">
                       <label className="text-[10px] font-black uppercase text-slate-400 ml-4">Téléphone</label>
-                      <input required className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all" />
+                      <input name="phone" required className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all" />
                     </div>
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase text-slate-400 ml-4">Secteur d'Activité</label>
-                    <select className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all appearance-none">
+                    <select name="sector" className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all appearance-none">
                       <option>Banque & Assurance</option>
                       <option>Industrie Lourde</option>
                       <option>Santé / Hôpital</option>
@@ -727,9 +1053,9 @@ export default function App() {
                   </div>
                   <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase text-slate-400 ml-4">Votre Besoin</label>
-                    <textarea rows={4} className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all resize-none"></textarea>
+                    <textarea name="need" rows={4} className="w-full bg-slate-50 border-2 border-transparent focus:border-blue-600 focus:bg-white px-8 py-5 rounded-2xl font-bold outline-none transition-all resize-none"></textarea>
                   </div>
-                  <button className="w-full py-6 bg-blue-700 hover:bg-black text-white font-black rounded-2xl text-xs uppercase tracking-[0.3em] transition-all shadow-2xl flex items-center justify-center space-x-4">
+                  <button type="submit" className="w-full py-6 bg-blue-700 hover:bg-black text-white font-black rounded-2xl text-xs uppercase tracking-[0.3em] transition-all shadow-2xl flex items-center justify-center space-x-4">
                     <span>Lancer l'audit technique</span> <Send size={20} />
                   </button>
                 </form>
@@ -770,8 +1096,8 @@ export default function App() {
         animate={{ scale: 1, opacity: 1 }}
         whileHover={{ scale: 1.1 }}
         whileTap={{ scale: 0.9 }}
-        onClick={() => scrollToSection('contact')}
-        className="fixed bottom-8 right-8 z-[90] w-16 h-16 bg-blue-700 text-white rounded-full shadow-3xl flex items-center justify-center hover:bg-amber-500 transition-colors"
+        onClick={() => window.open('https://wa.me/22391828627', '_blank')}
+        className="fixed bottom-8 right-8 z-[90] w-16 h-16 bg-green-600 text-white rounded-full shadow-3xl flex items-center justify-center hover:bg-green-500 transition-colors"
       >
         <MessageSquare size={28} />
       </motion.button>
@@ -827,6 +1153,8 @@ export default function App() {
           </Modal>
         )}
       </AnimatePresence>
+
+      <ColorThemePanel />
 
       <style>{`
         @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }

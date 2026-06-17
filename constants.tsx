@@ -39,21 +39,21 @@ export const PROJECTS: Project[] = [
     hardware: ['Architecture Huawei', '100 kWh Stockage', 'Transfo 150 kVA'],
     impact: 'Autonomie énergétique totale pour une infrastructure critique.',
     description: 'Une installation exemplaire garantissant la continuité des services humanitaires.',
-    imageUrl: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&q=80',
+    imageUrl: '/src/assets/images/croix_rouge_project_1781606569206.jpg',
     status: 'Complété',
     kpis: [{ label: 'Puissance', value: '126.8 kWc' }, { label: 'Stockage', value: '100 kWh' }, { label: 'Statut', value: 'Référence' }]
   },
   {
-    id: 'edm-sa',
-    title: 'EDM SA (Quinzambougou & Koutiala)',
+    id: 'pmu-mali',
+    title: 'PMU Ségou & Koutiala',
     client: 'Secteur Public',
-    capacity: '19.8 kWc (LUNA)',
-    hardware: ['Huawei iSite Power-M', 'Monitoring à distance'],
-    impact: 'Soutien au réseau national et optimisation de la distribution.',
-    description: 'Projets stratégiques pour la compagnie nationale d\'électricité.',
-    imageUrl: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&q=80', // Using high quality solar installation image
+    capacity: '55 kWc',
+    hardware: ['100 modules de 550 Wc', 'Onduleur Huawei 50 kW', 'Batterie 100 kWh'],
+    impact: 'Sécurisation de l\'alimentation électrique de deux agences régionales et réduction d\'exposition aux coupures.',
+    description: 'Déploiement de systèmes solaires de pointe pour sécuriser l\'exploitation publique au Mali.',
+    imageUrl: '/src/assets/images/pmu_mali_project_1781606583382.jpg',
     status: 'Complété',
-    kpis: [{ label: 'Client', value: 'EDM SA' }, { label: 'Type', value: 'iSite Power' }, { label: 'Villes', value: '2' }]
+    kpis: [{ label: 'Client', value: 'PMU Mali' }, { label: 'Type', value: 'Huawei 50kW' }, { label: 'Autonomie', value: '100 kWh' }]
   },
   {
     id: 'hospital-kati',
@@ -63,20 +63,21 @@ export const PROJECTS: Project[] = [
     hardware: ['Systèmes critiques', 'Redondance énergétique'],
     impact: 'Sécurisation de l\'alimentation électrique des blocs opératoires.',
     description: 'Déploiement à l\'Hôpital de Kati et dans les Centres de Référence des Communes de Bamako (CSREF CII / CIII).',
-    imageUrl: 'https://images.unsplash.com/photo-1558449028-b53a39d100fc?auto=format&fit=crop&q=80', // Using high quality medical facility solar image
+    imageUrl: '/src/assets/images/hospital_mali_project_1781606650413.jpg',
     status: 'Complété',
     kpis: [{ label: 'Sites', value: 'Kati / CSREF Bamako' }, { label: 'Usage', value: 'Médical' }, { label: 'Fiabilité', value: '100%' }]
   },
   {
-    id: 'ov-voyage',
-    title: 'OV Voyage',
-    client: 'Transport & Logistique',
-    capacity: 'Système Hybride',
-    hardware: ['Solaire + Groupe', 'Optimisation énergétique'],
-    impact: 'Continuité des opérations de voyage sans interruption.',
-    description: 'Solution sur mesure pour le secteur du transport malien.',
-    imageUrl: 'https://images.unsplash.com/photo-1508514177221-188b1cf16e9d?auto=format&fit=crop&q=80',
-    status: 'Complété'
+    id: 'afg-bank',
+    title: 'AFG Bank (Mali)',
+    client: 'Secteur Bancaire',
+    capacity: '335.8 kWc',
+    hardware: ['533 modules de 630 Wc', 'Stockage : 4 x 200 kWh'],
+    impact: 'Réduction des coûts énergétiques et renforcement de l\'autonomie opérationnelle d\'un site sensible.',
+    description: 'Projet solaire bancaire dimensionné pour les besoins critiques du siège.',
+    imageUrl: '/src/assets/images/afg_bank_project_1781606598418.jpg',
+    status: 'Complété',
+    kpis: [{ label: 'Modules', value: '533 x 630W' }, { label: 'Capactité', value: '335.8 kWc' }, { label: 'Stockage', value: '800 kWh' }]
   },
   {
     id: 'bim-sa',
@@ -91,7 +92,7 @@ export const PROJECTS: Project[] = [
     ],
     impact: 'Premier siège bancaire au Mali alimenté à 100% par le solaire. Autonomie totale et décarbonation majeure.',
     description: 'Une infrastructure de pointe intégrant des ombrières de parking et un système de stockage massif pour sécuriser les opérations bancaires critiques.',
-    imageUrl: 'https://images.unsplash.com/photo-1611365892117-00ac5ef43c90?auto=format&fit=crop&q=80',
+    imageUrl: '/src/assets/images/bim_bank_carport_1781606614465.jpg',
     status: 'Complété',
     kpis: [
       { label: 'Puissance', value: '545.6 kWc' },
@@ -104,22 +105,22 @@ export const PROJECTS: Project[] = [
 // Exporting CHANTIER_PHOTOS to fix the import error in App.tsx
 export const CHANTIER_PHOTOS = [
   {
-    title: 'Installation Panneaux Solaires',
-    location: 'Bamako, Mali',
+    title: 'Centrale en carports Siège BIM',
+    location: 'BIM s.a., Bamako',
     category: 'Extérieur',
-    url: 'https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&q=80'
+    url: '/src/assets/images/bim_bank_carport_1781606614465.jpg'
   },
   {
-    title: 'Local Technique Huawei',
-    location: 'Zone Industrielle, Mali',
+    title: 'Armoires de batteries industrielles LFP',
+    location: 'AFG Bank, Bamako',
     category: 'Technique',
-    url: 'https://images.unsplash.com/photo-1592833159155-c62df1b65634?auto=format&fit=crop&q=80'
+    url: '/src/assets/images/afg_bank_project_1781606598418.jpg'
   },
   {
-    title: 'Maintenance Système Victron',
-    location: 'Mopti, Mali',
-    category: 'Intérieur',
-    url: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80'
+    title: 'Équipe d\'ingénieurs de Clean Energy',
+    location: 'Bamako, Mali',
+    category: 'Savoir-Faire',
+    url: '/src/assets/images/engineering_team_mali_1781606629673.jpg'
   }
 ];
 

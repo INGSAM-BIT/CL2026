@@ -4,6 +4,12 @@
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Lexend", sans-serif;
   
+  --color-primary: var(--primary-color, #dc2626);
+  --color-primary-hover: var(--primary-color-hover, #b91c1c);
+  --color-accent: var(--accent-color, #f59e0b);
+  --color-accent-hover: var(--accent-color-hover, #d97706);
+  --color-glow: var(--glow-color, rgba(220, 38, 38, 0.15));
+  
   --color-brand-gold: #f59e0b;
   --color-brand-blue: #1e40af;
   --color-brand-accent: #fbbf24;

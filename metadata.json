@@ -3,5 +3,8 @@
   "description": "Clean Energy est l'intégrateur VAP certifié Huawei au Mali, spécialisé dans les solutions photovoltaïques industrielles pour les banques et les grandes institutions.",
   "requestFramePermissions": [
     "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
   ]
 }
